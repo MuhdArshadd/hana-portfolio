@@ -1,45 +1,166 @@
 "use client";
+
 import { useEffect, useState } from "react";
-import CursorCat from "@/components/CursorCat";
-import QualityWorkflow from "@/components/QualityWorkflow";
-import { ArrowUpRight, ArrowDown, Check, Heart, Menu, X, Linkedin, FileText, Sparkles, Code2, Search, Globe, GraduationCap, ExternalLink } from "lucide-react";
+import { ArrowUpRight, ArrowDown, ArrowUp, Menu, X, Linkedin, Sun, Moon, Plus, Minus, MapPin, GraduationCap, Award, Heart, House, BriefcaseBusiness, FolderOpen, CodeXml, Send, Terminal, ListChecks, Database, UsersRound, Check, FileText } from "lucide-react";
+import DeskScene from "@/components/DeskScene";
+import PaymentPlan from "@/components/PaymentPlan";
 import { projects, skills, awards, linkedin, resumeUrl } from "@/lib/content";
-const nav = ["About", "Skills", "Experience", "Projects", "Achievements", "Resume", "Contact"];
-function WindowBar({ label, path }: {label: string; path?: string}) { return <div className="window-bar"><span className="window-dots" aria-hidden="true"><i/><i/><i/></span><span className="window-tab">{label}</span><span className="window-path">{path || "hana / portfolio"}</span></div>; }
+
+const nav = ["Home", "About", "Experience", "Projects", "Skills", "Achievements", "Contact"];
+const dockItems = [
+ {name:"Home", Icon:House},
+ {name:"Experience", Icon:BriefcaseBusiness},
+ {name:"Projects", Icon:FolderOpen},
+ {name:"Skills", Icon:CodeXml},
+ {name:"Contact", Icon:Send},
+];
+
+function RecruiterDock({active, closeMenu}:{active:string;closeMenu:()=>void}) {
+ const current = active==="About" ? "Home" : active==="Achievements" ? "Skills" : active;
+ return <div role="navigation" className="dock" aria-label="Quick links">
+   {dockItems.map(({name,Icon})=><a key={name} href={"#"+name.toLowerCase()}
+      onClick={closeMenu} aria-current={name===current?"location":undefined}>
+     <Icon size={21} strokeWidth={1.9} aria-hidden="true"/>{name}
+   </a>)}
+ </div>;
+}
+
+function FileBar({name}:{name:string}) {
+ return <div className="window-bar"><span className="lights" aria-hidden="true"/>
+  <span>{name}</span><Heart size={15} aria-hidden="true"/>
+ </div>;
+}
+
+function DeskCat(){
+ return <svg className="desk-cat" viewBox="0 0 40 25" shapeRendering="crispEdges" aria-hidden="true">
+   <path fill="#ef985e" d="M4 20V6h2V3h3v2h2v2h9V5h2V3h3v3h2v14h5v-2h3v-6h-2V9h4v2h2v9h-3v3H6v-3Z"/>
+   <path fill="#fff0d4" d="M4 14h7v-2h5v2h5v3h5v6H6v-3H4Z"/>
+   <path fill="#ae5244" d="M7 6h2v3H7zm15 0h2v3h-2zM13 7h2v3h-2zm4 0h2v3h-2zm-5 8h3v2h-3z"/>
+   <path fill="#302136" d="M7 12h2v2H7zm10 0h2v2h-2zM1 16h6v1H1zm20 0h8v1h-8z"/>
+   <path fill="#fff0d4" d="M31 7h4v4h-4zM1 21h8v4H1zm17 0h8v4h-8z"/>
+ </svg>;
+}
+
+function Bloom() {
+  return <svg aria-hidden="true" viewBox="0 0 40 40" className="bloom">
+    {[0,72,144,216,288].map(angle=><ellipse key={angle} cx="20" cy="11" rx="7.2" ry="10" transform={`rotate(${angle} 20 20)`} fill="#e99288"/>)}
+    <circle cx="20" cy="20" r="5" fill="#ffdf8b"/>
+  </svg>;
+}
+function Chapter({n,children}:{n:string;children:React.ReactNode}) {
+  return <div className="chapter"><span>{n}</span>{children}</div>;
+}
 export default function Home() {
- const [activeSection, setActiveSection] = useState("");
- useEffect(() => {
-   const sections = nav.map(item => document.getElementById(item.toLowerCase())).filter((section): section is HTMLElement => Boolean(section));
-   let frame = 0;
-   const update = () => {
-     frame = 0;
-     const line = Math.min(window.innerHeight * .3, 220);
-     let current = "";
-     for (const section of sections) {
-       if (section.getBoundingClientRect().top <= line) current = section.id;
-     }
-     if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = "contact";
-     setActiveSection(current);
+ const [active,setActive] = useState("Home");
+ const [menu,setMenu] = useState(false);
+ const [clock,setClock] = useState<{kul:string;day:boolean} | null>(null);
+ const [expanded,setExpanded] = useState("");
+ useEffect(()=>{
+   const sections=nav.map(name=>document.getElementById(name.toLowerCase()));
+   const update=()=>{
+     let current="Home";
+     sections.forEach((el,i)=>{if(el && el.getBoundingClientRect().top<=Math.min(240,innerHeight*.35))current=nav[i]});
+     if(scrollY+innerHeight>=document.documentElement.scrollHeight-3)current="Contact";
+     setActive(current);
    };
-   const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+   const escape=(e:KeyboardEvent)=>{if(e.key==="Escape")setMenu(false)};
    update();
-   window.addEventListener("scroll", schedule, { passive: true });
-   window.addEventListener("resize", schedule);
-   return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); };
- }, []);
- const [menu, setMenu] = useState(false);
- const [expanded, setExpanded] = useState<string | null>(null);
- return <><CursorCat/><a className="skip" href="#main">Skip to content</a><header className="header"><a href="#" className="wordmark" aria-label="Hana Humaira home">Hana Humaira<span>✿</span></a><nav className={menu ? "nav open" : "nav"} aria-label="Main navigation">{nav.map(item => <a key={item} href={`#${item.toLowerCase()}`} className={activeSection === item.toLowerCase() ? "active" : undefined} aria-current={activeSection === item.toLowerCase() ? "location" : undefined} onClick={() => setMenu(false)}>{item}</a>)}</nav><a className="header-cta" href={linkedin} target="_blank" rel="noreferrer">Let’s connect <ArrowUpRight size={15}/></a><button className="menu-toggle" aria-label={menu ? "Close navigation" : "Open navigation"} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</button></header>
- <main id="main" className="container"><div className="workspace-label"><span><span className="status-dot"/> HANA’S LITTLE CORNER OF THE INTERNET</span><span>carefully crafted, quality checked ♡</span></div>
- <section className="hero panel" aria-labelledby="hero-heading"><WindowBar label="hello_world" path="a little introduction"/><div className="hero-grid"><div className="hero-copy"><span className="eyebrow greeting">✦ Hello, I’m Hana Humaira</span><h1 id="hero-heading">SOFTWARE<br/>QUALITY ASSURANCE <span className="serif">engineer.</span></h1><p className="hero-description">A developer’s understanding.<br/>A tester’s eye for the details.</p><p className="muted hero-support">I help teams build reliable, user-focused software through thoughtful testing and a quality-first mindset.</p><div className="button-row"><a className="button primary" href="#projects">Explore my work <ArrowUpRight size={17}/></a><a className="button" href="#resume">My resume <FileText size={16}/></a></div></div>
- <div className="hero-art" aria-label="Illustrated quality assurance workspace"><div className="flower flower-one">♡</div><div className="profile-frame"><svg className="frame-butterfly" viewBox="0 0 140 115" fill="none" aria-hidden="true"><g stroke="#a95366" strokeWidth="2" strokeLinejoin="round"><path d="M68 56C52 21 18 3 9 18-4 42 22 70 63 65Z" fill="#f5b3c5"/><path d="M74 56C90 21 122 3 132 18c13 24-13 52-54 47Z" fill="#f5b3c5"/><path d="M65 63C38 57 13 70 22 89c8 18 33 15 47-17Z" fill="#eaa0b4"/><path d="M77 63c27-6 52 7 43 26-8 18-33 15-47-17Z" fill="#eaa0b4"/><path d="M62 55C46 34 28 25 20 26m59 29c16-21 34-30 42-29M60 69 34 83m48-14 26 14" stroke="#d58098" strokeLinecap="round"/><path d="M68 43c-1-12-7-17-12-18m18 18c1-12 7-17 12-18" strokeLinecap="round"/><ellipse cx="71" cy="63" rx="5" ry="23" fill="#a95366"/><circle cx="71" cy="40" r="5" fill="#a95366"/></g></svg><div className="profile-top"><span>THE PERSON BEHIND THE TESTS</span><Heart size={15}/></div><div className="monogram"><span>h<span className="mono-flower">✿</span></span><div className="monogram-caption">curious mind. careful eyes.</div></div><div className="profile-bottom"><strong>Hana Humaira</strong><span>Software Quality Assurance Engineer</span></div></div><span className="flower flower-two">✧</span></div></div></section>
- <QualityWorkflow/>
- <section id="about" className="about-grid anchor"><div className="section-intro"><span className="eyebrow">01 / THE INTRODUCTION</span><h2>A soft spot for<br/><span className="serif">solid software.</span></h2></div><div className="about-copy"><p>I’m Hana, a Software Quality Assurance Engineer with a background in software development and an eye for how real people experience digital products.</p><p className="muted">From building applications to testing them across mobile and web, I bring technical curiosity, thoughtful collaboration, and care for the small details that make a product feel right.</p><div className="mini-tags"><span><Globe size={14}/> Based in Malaysia</span><span><Code2 size={14}/> QA + development</span></div></div></section>
- <section id="skills" className="panel anchor"><WindowBar label="my_toolkit" path="a few things I bring to the team"/><div className="section-body"><div className="section-heading"><div><span className="eyebrow">02 / SKILLS</span><h2>Good quality takes <span className="serif">a little of everything.</span></h2></div><Search className="section-icon" size={32}/></div><div className="skills-grid">{skills.map(skill => <article key={skill.title} className="skill-group"><span className="skill-number">{skill.number} /</span><h3>{skill.title}</h3><div className="chips">{skill.items.map(item => <span key={item}>{item}</span>)}</div></article>)}</div></div></section>
- <section id="experience" className="panel anchor experience"><WindowBar label="experience" path="learning, testing, growing"/><div className="section-body"><div className="section-heading"><div><span className="eyebrow">03 / MY JOURNEY</span><h2>Real teams. <span className="serif">Real-world quality.</span></h2></div><span className="tiny-tag">EXPERIENCE LOG</span></div><div className="timeline"><article className="job"><div className="job-date">AUG 2026 — PRESENT<span className="current">Current chapter</span></div><div><h3>Software Quality Assurance Engineer</h3><div className="company">Beyondsoft Malaysia <span>· Full-time · Remote, APAC</span></div></div></article><article className="job"><div className="job-date">OCT 2025 — MAR 2026<span>Kuala Lumpur · Hybrid</span></div><div><h3>Software Quality Assurance Intern</h3><div className="company">Setel</div><ul><li>Performed functional, exploratory, and regression testing across iOS, Android, and web.</li><li>Documented and triaged defects in Jira, working with developers to verify fixes.</li><li>Validated APIs, transaction logs, database behavior, and analytics events.</li><li>Collaborated with product and engineering teams throughout Agile delivery.</li></ul><div className="chips"><span>Mobile & web</span><span>API validation</span><span>Jira</span><span>Agile / Scrum</span></div></div></article></div></div></section>
- <section id="projects" className="anchor"><div className="section-heading projects-heading"><div><span className="eyebrow">04 / SELECTED WORK</span><h2>Built with curiosity.<br/><span className="serif">Refined with care.</span></h2></div><span className="project-count">03 selected projects <ArrowDown size={16}/></span></div><div className="projects-grid">{projects.map((project, index) => <article className="project-card panel" key={project.name}><WindowBar label={`project_0${index+1}`} path="↗"/><div className={`project-art ${project.theme}`}><span className="concept-label">PROJECT CONCEPT / TYPOGRAPHIC COVER</span><span className="project-symbol" aria-hidden="true">{project.symbol}</span><strong>{project.name}<span>®</span></strong><span className="project-tagline">{project.label}</span><span className="cover-index">0{index+1} — SELECTED WORK</span></div><div className="project-content"><span className="eyebrow">{project.category}</span><h3>{project.name}</h3><p className="project-role">{project.role}</p><p className="muted">{project.description}</p><div className="contribution"><strong>My contribution</strong><p>{project.contribution}</p></div><div className="chips">{project.stack.map(tag => <span key={tag}>{tag}</span>)}</div><button className="project-toggle" aria-expanded={expanded === project.name} aria-controls={`detail-${project.name}`} onClick={() => setExpanded(expanded === project.name ? null : project.name)}>{expanded === project.name ? "Close project notes" : "Read project notes"}<span>{expanded === project.name ? "−" : "+"}</span></button>{expanded === project.name && <p id={`detail-${project.name}`} className="project-detail">{project.detail}</p>}</div></article>)}</div></section>
- <div className="bottom-grid"><section id="achievements" className="panel anchor"><WindowBar label="little_milestones" path="✦"/><div className="section-body"><span className="eyebrow">05 / ACHIEVEMENTS</span><h2>A few proud <span className="serif">moments.</span></h2><div className="awards">{awards.map(([title,event,year],i) => <div className="award" key={event}><span className="award-icon" aria-hidden="true">{i === 1 ? "✧" : "♡"}</span><div><h3>{title}</h3><p>{event}</p></div><span className="award-year">{year}</span></div>)}</div><div className="deans"><Sparkles size={16}/> Dean’s List across four semesters at UTeM</div></div></section><section className="panel education"><WindowBar label="education" path="always learning"/><div className="section-body"><GraduationCap size={38} strokeWidth={1.4}/><span className="eyebrow">THE FOUNDATION</span><h2>Development<br/>meets <span className="serif">perspective.</span></h2><h3>Bachelor of Computer Science</h3><p>Software Development (Hons.)</p><p className="muted">Universiti Teknikal Malaysia Melaka<br/>(UTeM) · 2022–2026</p><div className="education-note">A technical foundation. A user-centered mindset. A continuous curiosity for what’s next.</div></div></section></div>
- <section id="resume" className="resume panel anchor"><div><span className="eyebrow">06 / THE BIGGER PICTURE</span><h2>Like what you see?<br/><span className="serif">Let’s take it further.</span></h2><p>Explore my professional background or start a conversation.</p></div><div className="resume-actions">{resumeUrl && <a className="button primary" href={resumeUrl} download>Download resume <FileText size={17}/></a>}<a className="button primary" href={linkedin} target="_blank" rel="noreferrer">View LinkedIn profile <ArrowUpRight size={17}/></a><span className="resume-caption">Experience, projects & professional background</span></div><span className="resume-flower" aria-hidden="true">♡</span></section>
- <section id="contact" className="contact anchor"><span className="eyebrow">07 / KEEP IN TOUCH</span><h2>Good things start with<br/>a simple <span className="serif">hello.</span><span className="hello-spark">✧</span></h2><p>Let’s talk software quality, thoughtful products, and new possibilities.</p><a href={linkedin} className="contact-link" target="_blank" rel="noreferrer">Say hello on LinkedIn <ArrowUpRight size={24}/></a></section>
- <footer><a className="wordmark" href="#">Hana Humaira<span>♡</span></a><span>© {new Date().getFullYear()} Hana Humaira · Made with care.</span><a href="#">Back to top ↑</a></footer></main></>;
+   window.addEventListener("scroll",update,{passive:true});
+   window.addEventListener("resize",update);
+   window.addEventListener("keydown",escape);
+   return ()=>{window.removeEventListener("scroll",update);window.removeEventListener("resize",update);window.removeEventListener("keydown",escape)};
+ },[]);
+ return <div className="journal" data-light={clock?.day?"day":"night"}>
+  <a className="skip" href="#home">Skip to content</a>
+  <header className={active==="Home"?"at-home":undefined}><div className="wrap head">
+    <a className="logo" href="#home" onClick={()=>setMenu(false)}><Bloom/>Hana Humaira</a>
+    <nav id="navigation" className={menu?"open":""} aria-label="Portfolio">
+      {nav.map(name=><a key={name} className={name==="Contact"?"connect":""} aria-current={active===name?"location":undefined} href={"#"+name.toLowerCase()} onClick={()=>setMenu(false)}>{name==="Contact"?<>Let’s talk <ArrowUpRight size={16}/></>:name}</a>)}
+    </nav>
+    <div className="kul-clock" title="Kuala Lumpur, Malaysia (UTC+8)">
+      {clock?.day?<Sun size={16} aria-hidden="true"/>:<Moon size={16} aria-hidden="true"/>}
+      <span>KUL</span><time aria-label={clock ? `Kuala Lumpur, ${clock.kul} Malaysia time` : "Kuala Lumpur time"}>{clock?.kul ?? "--:--"}</time><span>MYT</span>
+    </div>
+    <button className="menu" aria-label={menu?"Close menu":"Open menu"} aria-controls="navigation" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
+  </div></header>
+  <RecruiterDock active={active} closeMenu={()=>setMenu(false)}/>
+  <main>
+    <section id="home" className="hero">
+      <div className="hero-copy">
+        <p className="script hello">Hello, I’m <Heart size={23}/></p>
+        <h1>Hana <em>Humaira</em><span>.</span></h1>
+        <h2>Software Quality Assurance Engineer</h2>
+        <p className="lead">I test mobile and web apps, from the first tap to the data behind it. I love finding the little things that make a big difference to users.</p>
+        <div className="actions"><a className="btn primary" href="#projects">View my work <ArrowDown size={17}/></a><a className="btn" href={linkedin} target="_blank" rel="noreferrer"><Linkedin size={16}/> LinkedIn <ArrowUpRight size={15}/></a></div>
+        <p className="location"><MapPin size={15}/> Malaysia <span/> Beyondsoft Malaysia</p>
+      </div>
+      <DeskScene onClock={setClock}/>
+      <a href="#about" className="down"><ArrowDown size={16}/> Scroll to explore</a>
+    </section>
+    <section id="about" className="about">
+      <div className="wrap bio">
+        <figure className="polaroid"><img src="/journal/morning.webp" alt="A coffee, notebook and sleeping cat beside a laptop" width="820" height="1025" loading="lazy"/><figcaption className="script">A little corner of my world ♡</figcaption></figure>
+        <div className="terminal">
+          <FileBar name="hana@portfolio  ~  about"/>
+          <div className="terminal-body">
+            <div className="prompt"><Terminal size={19}/> whoami</div>
+            <h2>A soft spot for <em>solid software.</em></h2>
+            <p>I started out building apps. Somewhere between designing screens and debugging them, I got curious about the moments when a product surprises its users.</p>
+            <p>At Setel, I tested sign-in and payment flows on iOS, Android and the web. Today I’m a Software Test Engineer at Beyondsoft Malaysia, bringing a developer’s curiosity to QA.</p>
+            <div className="degree"><GraduationCap/><div><strong>Computer Science · Software Development (Hons.)</strong><br/>Universiti Teknikal Malaysia Melaka · 2022–2026</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" className="wrap block">
+      <Chapter n="02">Experience</Chapter><h2>Where I’ve <em>worked.</em></h2>
+      <div className="history">
+        <article className="job"><div>Aug 2026 – Present <small>Remote · APAC</small></div><div><h3>Beyondsoft Malaysia</h3><strong>Software Test Engineer</strong></div></article>
+        <article className="job"><div>Oct 2025 – Mar 2026 <small>Hybrid · Kuala Lumpur</small></div><div><h3>Setel</h3><strong>Software Quality Assurance Intern</strong>
+          <ul><li>Tested sign-in and payment journeys on real devices and simulators, including exploratory and regression checks.</li><li>Reported edge cases in Jira and worked with developers to reproduce issues and verify fixes.</li><li>Checked API responses, transaction logs, database records and analytics events against what users saw.</li></ul></div></article>
+      </div>
+      <PaymentPlan/>
+    </section>
+
+    <section id="projects" className="work"><div className="wrap block">
+      <Chapter n="03">Selected projects</Chapter><h2>From my <em>project journal.</em></h2>
+      <div className="projects-grid">{projects.map(p=><article className="project-card" key={p.theme}>
+        <FileBar name={p.theme+".app"}/>
+        <div className="photo"><img src={`/journal/${p.theme}.webp`} alt="" width="1024" height="505" loading="lazy"/></div>
+        <div className="project-info">
+          <h3>{p.name}</h3><strong>{p.role}</strong><p>{p.description}</p>
+          <button className="notes" aria-expanded={expanded===p.theme} aria-controls={p.theme} onClick={()=>setExpanded(expanded===p.theme?"":p.theme)}>{expanded===p.theme?<>Close notes <Minus size={18}/></>:<>Read project notes <Plus size={18}/></>}</button>
+          <div id={p.theme} hidden={expanded!==p.theme}><p>{p.contribution}</p><p>{p.detail}</p><div className="tags">{p.stack.map(t=><span key={t}>{t}</span>)}</div></div>
+        </div>
+      </article>)}</div>
+    </div></section>
+
+    <section id="skills" className="wrap block"><Chapter n="04">Skills</Chapter><h2>Inside my <em>toolkit.</em></h2>
+      <div className="toolkit">
+        {skills.map((s,index)=>{
+          const Icon=[ListChecks,Database,UsersRound][index];
+          return <article className="skill-group" key={s.title}>
+            <h3><Icon aria-hidden="true"/>{s.title}</h3>
+            <ul>{s.items.map(t=><li key={t}><Check size={15}/>{t}</li>)}</ul>
+          </article>
+        })}
+      </div>
+    </section>
+    <section id="achievements" className="wrap honors"><div><Chapter n="05">Achievements</Chapter><h2>A few proud <em>moments.</em></h2><p><GraduationCap size={22}/> Dean’s List · Four semesters at UTeM</p></div>
+      <div>{awards.map(([award,event,year])=><article key={event}><Award/><div><strong>{award}</strong><p>{event}</p></div><time>{year}</time></article>)}</div>
+    </section>
+    <section id="contact" className="block">
+      <div className="wrap contact-inner">
+        <div><div className="prompt"><Terminal size={19}/> ./contact</div>
+        <h2>Let’s talk <em>quality.</em></h2><p>Have a question about my work or a QA role in mind?</p></div>
+        <div className="actions" id="resume">
+          <a className="btn primary" href={linkedin} target="_blank" rel="noreferrer"><DeskCat/><Linkedin size={19}/>Connect on LinkedIn <ArrowUpRight size={17}/></a>
+          {resumeUrl&&<a className="btn" href={resumeUrl} download>Download résumé <FileText size={17}/></a>}
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer className="wrap"><span>© {new Date().getFullYear()} Hana Humaira</span><a href="#home">Back to top <ArrowUp size={16}/></a></footer>
+ </div>;
 }
