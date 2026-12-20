@@ -15,7 +15,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 .still #cursor{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){#cursor{animation:none}}
 </style>
-<main role="img" aria-label="A QA engineer in a rose hijab types at three monitors overlooking Kuala Lumpur. A ginger cat walks in, watches her and washes its face.">
+<main role="img" aria-label="Hana’s hands type on a keyboard below three monitors overlooking Kuala Lumpur. A ginger cat walks in, watches and washes its face.">
 <canvas width="288" height="216" id="room"></canvas>
 <canvas width="288" height="216" id="hands"></canvas>
 <canvas width="288" height="216" id="cursor"></canvas>
@@ -194,16 +194,23 @@ function screen(x,y,w,h,kind){
 }
 c.save();c.translate(0,-12);screen(78,90,56,42,'checks');screen(136,85,69,48,'editor');screen(207,90,56,42,'preview');
 path('ink',[260,131,264,138,279,141,287,138]);
-// Keyboard and trackpad on the desk.
-shape('wood',146,144,202,144,208,160,142,160);
-shape('midnight',146,141,202,141,207,159,142,159);
-shape('slate',147,142,201,142,206,157,144,157);
-for(let row=0;row<5;row++)for(let col=0;col<14;col++){
- const x=147+col*4-Math.floor(row/2),y=142+row*3;
- box('midnight',x,y+1,3,2);box(row===0&&col===0?'pink':row===4?'lilac':'cool',x,y,3,2)
-}
-box('sky',161,154,21,2);box('silk',197,151,6,2);
 c.restore();
+// First-person view. Keep the near row of keys just inside the desk edge.
+shape('wood',132,159,202,159,210,182,125,182);
+shape('midnight',132,157,202,157,209,181,126,181);
+shape('slate',133,158,201,158,207,178,128,178);
+for(let row=0;row<5;row++){
+ const y=159+row*4, start=134-row;
+ for(let col=0;col<14;col++){
+  if(row===4&&col>=4&&col<10)continue;
+  const x=start+col*5;
+  box('midnight',x,y+1,4,3);
+  box(row===0&&col===0?'silk':row===4?'lilac':'cool',x,y,4,3);
+  box('sky',x,y,4);
+ }
+}
+box('midnight',150,176,29,3);box('sky',150,175,29,3);
+box('silk',197,171,6,3);
 c.save();c.translate(1,-8);
 oval('wood',212,170,6,7);oval('plum',211,168,5,7);oval('lilac',211,167,4,6);
 line('slate',211,161,211,166);box('cream',210,163,2,3);
@@ -220,63 +227,41 @@ box('pink',83,145,19,14);oval('berry',92,159,9,2);
 box('blush',84,145,13,13);box('silk',85,145,3,12);
 oval('rim',92,145,9,3);oval('walnut',92,145,7,2);
 path('cream',[89,151,90,150,92,152,94,150,95,151,92,155,89,151],2);
-// Raised rear view. The scarf falls in folds behind her shoulders.
-shape('dark',111,216,119,189,142,181,195,181,218,189,225,216);
-shape('jade',114,216,121,191,143,185,194,185,216,191,222,216);
-c.save();c.translate(63,8);
-shape('dark',68,216,72,188,82,176,104,169,127,168,145,173,158,188,161,216);
-shape('jade',72,216,75,190,83,179,113,171,140,174,155,189,158,216);
-for(let x=76;x<150;x+=6)line('deep',x,180,x-4,213);
-c.restore();
-// Forearms frame the keyboard. The wrists meet the animated hand layer.
-function arm(){
- shape('dark',147,145,161,148,150,175,145,203,117,212,120,191,124,178);
- shape('jade',147,147,158,150,145,180,139,206,119,210,122,191,127,178);
- shape('teal',146,149,154,153,140,180,130,196,125,195,130,177);
- path('aqua',[146,149,131,176,126,191],2);
- for(let j=0;j<6;j++)line('deep',143-j*3,154+j*5,153-j*2,159+j*5,2);
- path('mint',[145,150,156,155]);path('deep',[121,194,125,200,131,202]);
+// Only the ends of the sleeves enter the frame. Mirror the right cuff.
+function sleeve(){
+ shape('dark',145,175,158,179,148,216,119,216,127,201);
+ shape('jade',145,177,156,180,145,216,122,216,130,201);
+ shape('teal',146,179,154,182,139,216,125,216,133,200);
+ path('aqua',[142,185,131,202,126,215],2);
+ path('deep',[135,199,143,202,149,202],2);
+ path('deep',[129,207,138,211,146,211],2);
+ shape('dark',144,174,160,180,156,191,138,183);
+ shape('teal',145,175,159,180,155,189,140,182);
+ for(let j=0;j<4;j++)line('jade',145+j*4,176+j,142+j*4,182+j*2,2);
+ path('mint',[145,175,150,177,158,180]);
 }
-c.save();c.translate(0,-4);arm();c.translate(338,0);c.scale(-1,1);arm();c.restore();
-c.save();c.translate(62,29);
-// The crown is just below the screens, with a sunlit seam and scarf pin.
-shape('plum',69,183,76,167,80,142,84,132,94,124,105,121,119,122,130,128,136,138,137,153,133,163,146,180,134,188,115,196,89,193);
-shape('wine',72,182,80,163,83,141,89,131,103,123,117,124,129,130,135,143,131,165,143,179,128,190,110,193,89,190);
-shape('berry',77,177,84,147,88,135,99,126,117,125,129,133,132,146,127,158,132,173,118,186,101,189,83,183);
-shape('pink',82,165,85,142,92,131,105,124,118,125,130,133,134,144,130,155,123,166,110,174,96,172);
-shape('blush',86,146,90,134,102,125,115,124,127,130,133,141,132,149,125,140,113,136,104,136,94,140);
-path('silk',[85,145,87,136,95,128,106,123,117,124,126,129,133,137,135,146],2);
-path('rim',[114,124,124,128,131,135,134,143]);
-path('silk',[94,136,102,131,115,130,122,134]);
-path('blush',[92,144,102,140,111,140,120,143]);
-shape('berry',84,154,95,162,108,165,119,162,130,154,124,165,111,173,98,173,85,167);
-path('wine',[83,159,93,168,108,171,120,166,129,158]);
-path('pink',[80,167,96,176,113,179,125,174,131,167],3);
-path('blush',[82,170,95,177,109,179,116,178]);
-shape('pink',76,179,96,186,112,187,129,180,136,172,139,179,122,189,105,192,88,188);
-path('silk',[119,185,129,180,135,174]);star(128,168);box('gold',128,170);
-c.restore();
-// Upholstered chair.
-shape('midnight',113,216,120,211,136,208,203,208,216,211,224,216);
-shape('slate',118,216,125,212,136,210,203,210,213,212,220,216);
-shape('plum',123,216,134,213,200,213,211,214,215,216);
-path('haze',[126,212,136,210,199,210,209,212]);
+sleeve();
+c.save();c.translate(333,0);c.scale(-1,1);sleeve();c.restore();
 }
 const hands=ctx('hands'),cat=ctx('cat'),cursor=ctx('cursor');
 function hand(x,y,pose,mirror){
  c.save();c.translate(x,y);if(mirror)c.scale(-1,1);
  const lift=pose===3?1:0;
- shape('umber',-6,4,-5,-3,-2,-7,6,-6,9,-1,5,3,2,6);
- shape('skin',-5,3,-4,-4,0,-6,5,-5,8,0,1,5);
- shape('peach',-4,0,-3,-5,4,-6,6,-2,2,2);
+ // Anchor the wrist at the cuff while individual fingers reach for the keys.
+ const reach=pose===0?1:pose===2?-1:0;
+ shape('umber',-8,3,-6,-5,6,-6,9,0,4,7,-6,4);
+ shape('skin',-7,3,-5,-5,6,-5,8,0,3,6,-5,3);
+ shape('peach',-5,0,-4,-5,6,-5,6,1,3,4,-3,2);
  for(let j=0;j<4;j++){
-  const x=-4+j*3, tip=-[6,9,10,8][j]+(pose===j?2:-lift);
-  box('rust',x,tip,3,-tip-2);box('peach',x,tip,2,-tip-2);
-  box('rim',x,tip,2);
-  if(pose===j&&pose!==3)box('aquaLight',x,tip-1,3)
+  const base=-6+j*3;
+  const tip=-[6,9,10,8][j]+(pose===j&&pose!==3?2:-lift);
+  const dx=j===0?-1:reach;
+  if(pose===j&&pose!==3)box('aquaLight',base+dx,tip-1,3);
+  line('rust',base,-5,base+dx,tip,3);
+  line('peach',base,-4,base+dx,tip,2);
+  box('rim',base+dx,tip,2);
  }
- line('skin',5,-1,9,-4,2);
- line('teal',-7,2,1,6,3);line('mint',-6,2,0,5);
+ line('skin',5,0,10,-3,3);line('peach',5,0,10,-3,2);
  c.restore();
 }
 const typing=[0,1,3,2,1,3,0,2,3,1,3,3,2,0,1,3,2,3,0,1,3,2,3,3,3,3,3,3,3,3];
@@ -285,8 +270,8 @@ function type(t){
  c=hands;c.clearRect(0,0,288,216);
  const i=Math.floor(t/100)%typing.length;
  const left=typing[i],right=typing[(i+7)%typing.length];
- hand(154+(left===0?1:0),left===3?141:142,left,false);
- hand(184+(right===2?2:0),right===3?141:142,right,true);
+ hand(152,173,left,false);
+ hand(181,173,right,true);
  // Keep characters visible between blinks. Each press adds a code fragment.
  const n=keystrokes[i];
  for(let j=0;j<n;j++)if(j!==5&&j!==10)box(j<6?'blush':'aquaLight',151+j,112);

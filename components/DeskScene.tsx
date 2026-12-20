@@ -45,7 +45,7 @@ export default function DeskScene({ onClock }: { onClock: (value: { kul: string;
     frame.current?.contentWindow?.postMessage({ pauseDesk: stopped }, location.origin);
   }, [stopped]);
   return <div className="desk">
-    <iframe ref={frame} src="/desk.html" title="Hana in a rose hijab typing at three monitors overlooking Kuala Lumpur as a ginger cat walks in, watches and washes her face"
+    <iframe ref={frame} src="/desk.html" title="Hana’s hands typing below three monitors overlooking Kuala Lumpur as a ginger cat walks in, watches and washes her face"
       onLoad={event => event.currentTarget.contentWindow?.postMessage({ pauseDesk: stopped }, location.origin)}/>
     <button className="kitten" aria-label="Play with the desk kitten" onClick={pet}>
       {playing && <span key={pets} className="pounce" aria-hidden="true">
