@@ -1,29 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowUpRight, ArrowDown, ArrowUp, Menu, X, Linkedin, Sun, Moon, Plus, Minus, MapPin, GraduationCap, Award, Heart, House, BriefcaseBusiness, FolderOpen, CodeXml, Send, Terminal, ListChecks, Database, UsersRound, Check, FileText } from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, ArrowDown, ArrowUp, Linkedin, Plus, MapPin, GraduationCap, Award, Heart, BriefcaseBusiness, Terminal, ListChecks, Database, UsersRound, Check, FileText } from "lucide-react";
+import Navigation from "@/components/Navigation";
 import DeskScene from "@/components/DeskScene";
 import PaymentPlan from "@/components/PaymentPlan";
 import { projects, skills, awards, linkedin, resumeUrl } from "@/lib/content";
-
-const nav = ["Home", "About", "Experience", "Projects", "Skills", "Achievements", "Contact"];
-const dockItems = [
- {name:"Home", Icon:House},
- {name:"Experience", Icon:BriefcaseBusiness},
- {name:"Projects", Icon:FolderOpen},
- {name:"Skills", Icon:CodeXml},
- {name:"Contact", Icon:Send},
-];
-
-function RecruiterDock({active, closeMenu}:{active:string;closeMenu:()=>void}) {
- const current = active==="About" ? "Home" : active==="Achievements" ? "Skills" : active;
- return <div role="navigation" className="dock" aria-label="Quick links">
-   {dockItems.map(({name,Icon})=><a key={name} href={"#"+name.toLowerCase()}
-      onClick={closeMenu} aria-current={name===current?"location":undefined}>
-     <Icon size={21} strokeWidth={1.9} aria-hidden="true"/>{name}
-   </a>)}
- </div>;
-}
 
 function FileBar({name}:{name:string}) {
  return <div className="window-bar"><span className="lights" aria-hidden="true"/>
@@ -41,67 +23,38 @@ function DeskCat(){
  </svg>;
 }
 
-function Bloom() {
-  return <svg aria-hidden="true" viewBox="0 0 40 40" className="bloom">
-    {[0,72,144,216,288].map(angle=><ellipse key={angle} cx="20" cy="11" rx="7.2" ry="10" transform={`rotate(${angle} 20 20)`} fill="#e99288"/>)}
-    <circle cx="20" cy="20" r="5" fill="#ffdf8b"/>
-  </svg>;
-}
 function Chapter({n,children}:{n:string;children:React.ReactNode}) {
   return <div className="chapter"><span>{n}</span>{children}</div>;
 }
 export default function Home() {
- const [active,setActive] = useState("Home");
- const [menu,setMenu] = useState(false);
  const [clock,setClock] = useState<{kul:string;day:boolean} | null>(null);
- const [expanded,setExpanded] = useState("");
- useEffect(()=>{
-   const sections=nav.map(name=>document.getElementById(name.toLowerCase()));
-   const update=()=>{
-     let current="Home";
-     sections.forEach((el,i)=>{if(el && el.getBoundingClientRect().top<=Math.min(240,innerHeight*.35))current=nav[i]});
-     if(scrollY+innerHeight>=document.documentElement.scrollHeight-3)current="Contact";
-     setActive(current);
-   };
-   const escape=(e:KeyboardEvent)=>{if(e.key==="Escape")setMenu(false)};
-   update();
-   window.addEventListener("scroll",update,{passive:true});
-   window.addEventListener("resize",update);
-   window.addEventListener("keydown",escape);
-   return ()=>{window.removeEventListener("scroll",update);window.removeEventListener("resize",update);window.removeEventListener("keydown",escape)};
- },[]);
- return <div className="journal" data-light={clock?.day?"day":"night"}>
-  <a className="skip" href="#home">Skip to content</a>
-  <header className={active==="Home"?"at-home":undefined}><div className="wrap head">
-    <a className="logo" href="#home" onClick={()=>setMenu(false)}><Bloom/>Hana Humaira</a>
-    <nav id="navigation" className={menu?"open":""} aria-label="Portfolio">
-      {nav.map(name=><a key={name} className={name==="Contact"?"connect":""} aria-current={active===name?"location":undefined} href={"#"+name.toLowerCase()} onClick={()=>setMenu(false)}>{name==="Contact"?<>Let’s talk <ArrowUpRight size={16}/></>:name}</a>)}
-    </nav>
-    <div className="kul-clock" title="Kuala Lumpur, Malaysia (UTC+8)">
-      {clock?.day?<Sun size={16} aria-hidden="true"/>:<Moon size={16} aria-hidden="true"/>}
-      <span>KUL</span><time aria-label={clock ? `Kuala Lumpur, ${clock.kul} Malaysia time` : "Kuala Lumpur time"}>{clock?.kul ?? "--:--"}</time><span>MYT</span>
-    </div>
-    <button className="menu" aria-label={menu?"Close menu":"Open menu"} aria-controls="navigation" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
-  </div></header>
-  <RecruiterDock active={active} closeMenu={()=>setMenu(false)}/>
+ return <div className="journal">
+  <Navigation clock={clock}/>
   <main>
-    <section id="home" className="hero">
-      <div className="hero-copy">
-        <p className="script hello">Hello, I’m <Heart size={23}/></p>
-        <h1>Hana <em>Humaira</em><span>.</span></h1>
-        <h2>Software Quality Assurance Engineer</h2>
-        <p className="lead">I test mobile and web apps, from the first tap to the data behind it. I love finding the little things that make a big difference to users.</p>
-        <div className="actions"><a className="btn primary" href="#projects">View my work <ArrowDown size={17}/></a><a className="btn" href={linkedin} target="_blank" rel="noreferrer"><Linkedin size={16}/> LinkedIn <ArrowUpRight size={15}/></a></div>
-        <p className="location"><MapPin size={15}/> Malaysia <span/> Beyondsoft Malaysia</p>
+    <section id="home" className="hero" tabIndex={-1}>
+      <div className="wrap hero-inner">
+        <div className="hero-copy">
+          <p className="script hello">Hello, I’m <Heart size={23} aria-hidden="true"/></p>
+          <h1>Hana <em>Humaira<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M3 16Q132 -4 296 8Q205 7 100 18" />
+          </svg></em><span>.</span></h1>
+          <h2>Software Quality Assurance Engineer</h2>
+          <p className="lead">I test mobile and web apps. When you tap “Pay,” I check that your receipt matches the transaction log.</p>
+          <p className="location"><BriefcaseBusiness size={16}/> Beyondsoft Malaysia <span/><MapPin size={16}/> Remote · APAC</p>
+          <div className="actions">
+            <a className="btn primary" href="#projects">View my work <ArrowDown size={17}/></a>
+            <a className="btn" href={linkedin} target="_blank" rel="noreferrer"><Linkedin size={16}/> LinkedIn <ArrowUpRight size={15}/></a>
+          </div>
+          <a href="#payment-test" className="down"><ListChecks size={19}/> See how I test a payment <ArrowDown size={16}/></a>
+        </div>
+        <DeskScene onClock={setClock}/>
       </div>
-      <DeskScene onClock={setClock}/>
-      <a href="#about" className="down"><ArrowDown size={16}/> Scroll to explore</a>
     </section>
     <section id="about" className="about">
       <div className="wrap bio">
         <figure className="polaroid"><img src="/journal/morning.webp" alt="A coffee, notebook and sleeping cat beside a laptop" width="820" height="1025" loading="lazy"/><figcaption className="script">A little corner of my world ♡</figcaption></figure>
         <div className="terminal">
-          <FileBar name="hana@portfolio  ~  about"/>
+          <FileBar name="01 / About"/>
           <div className="terminal-body">
             <div className="prompt"><Terminal size={19}/> whoami</div>
             <h2>A soft spot for <em>solid software.</em></h2>
@@ -130,8 +83,23 @@ export default function Home() {
         <div className="photo"><img src={`/journal/${p.theme}.webp`} alt="" width="1024" height="505" loading="lazy"/></div>
         <div className="project-info">
           <h3>{p.name}</h3><strong>{p.role}</strong><p>{p.description}</p>
-          <button className="notes" aria-expanded={expanded===p.theme} aria-controls={p.theme} onClick={()=>setExpanded(expanded===p.theme?"":p.theme)}>{expanded===p.theme?<>Close notes <Minus size={18}/></>:<>Read project notes <Plus size={18}/></>}</button>
-          <div id={p.theme} hidden={expanded!==p.theme}><p>{p.contribution}</p><p>{p.detail}</p><div className="tags">{p.stack.map(t=><span key={t}>{t}</span>)}</div></div>
+          <details className="project-notes" onToggle={event => {
+            const notes = event.currentTarget;
+            if (!notes.open) return;
+            const padding = getComputedStyle(document.documentElement);
+            const available = innerHeight - parseFloat(padding.scrollPaddingTop) - parseFloat(padding.scrollPaddingBottom);
+            notes.scrollIntoView({block: notes.offsetHeight > available ? "start" : "nearest"});
+          }}>
+            <summary className="notes">
+              <span><span className="closed-label">Read project notes</span><span className="open-label">Close notes</span><span className="sr-only"> for {p.name}</span></span>
+              <Plus size={18} aria-hidden="true"/>
+            </summary>
+            <div>
+              <h4>My contribution</h4><p>{p.contribution}</p>
+              <h4>Project context</h4><p>{p.detail}</p>
+              <div className="tags">{p.stack.map(t=><span key={t}>{t}</span>)}</div>
+            </div>
+          </details>
         </div>
       </article>)}</div>
     </div></section>
