@@ -8,6 +8,7 @@ import "@fontsource/cormorant-garamond/latin-600.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "@fontsource/caveat/latin-500.css";
 import "./globals.css";
+import PortfolioEntrance from "@/components/PortfolioEntrance";
 
 export const metadata: Metadata = { title: "Hana Humaira — Software Quality Assurance Engineer", description: "Software Quality Assurance Engineer with a developer’s understanding and a user-centered approach to quality. Explore Hana Humaira’s experience, projects, and skills." };
 
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: initialLight }} /></head>
-      <body>{children}</body>
+      <body><PortfolioEntrance>{children}</PortfolioEntrance></body>
     </html>
   );
 }

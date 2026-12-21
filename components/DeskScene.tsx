@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Entering } from "./PortfolioEntrance";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Heart, Pause, Play, Terminal } from "lucide-react";
 
 export default function DeskScene({ onClock }: { onClock: (value: { kul: string; day: boolean }) => void }) {
@@ -8,7 +9,8 @@ export default function DeskScene({ onClock }: { onClock: (value: { kul: string;
   const lastTime = useRef("");
   const [away,setAway] = useState(false);
   const [paused, setPaused] = useState(false);
-  const stopped = paused || away;
+  const entering = useContext(Entering);
+  const stopped = entering || paused || away;
   const [pets, setPets] = useState(0);
   const [playing, setPlaying] = useState(false);
   const reaction = playing ? ["Purr…", "Mew!", "Bug found!"][(pets - 1) % 3] : "";
